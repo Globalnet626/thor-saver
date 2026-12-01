@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Thor Saver</string>
+    <string name="module_description">Plays one random Omarchy effect during the AYN Thor Pixel refresher on firmware 1.0.0.377.</string>
+    <string-array name="xposed_scope">
+        <item>com.odin.settings</item>
+    </string-array>
+</resources>

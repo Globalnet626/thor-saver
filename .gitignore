@@ -1,0 +1,23 @@
+# Local Android and build outputs
+.gradle/
+build/
+out/
+*.apk
+*.aab
+*.class
+*.dex
+local.properties
+
+# Signing material and local secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
