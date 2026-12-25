@@ -31,7 +31,10 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class RefresherHook implements IXposedHookLoadPackage {
     private static final String PACKAGE = "com.odin.settings";
-    private static final String BUILD = "Thor_V1.0.0.377_20260206_165408_user";
+    private static final String NAME = Target.ODIN ? "Odin Saver" : "Thor Saver";
+    private static final String BUILD = Target.ODIN
+            ? "Odin3_V1.0.0.187_20260616_193307_user"
+            : "Thor_V1.0.0.377_20260206_165408_user";
     private final WeakHashMap<Object, EffectCatalog.Run> runs = new WeakHashMap<>();
     private final ExecutorService renderer = Executors.newSingleThreadExecutor();
     private Application application;
@@ -47,18 +50,18 @@ public final class RefresherHook implements IXposedHookLoadPackage {
 
         Class<?> refresher = XposedHelpers.findClassIfExists("q1.m", app.classLoader);
         if (refresher == null) {
-            XposedBridge.log("Thor Saver: stock renderer unavailable");
+            XposedBridge.log(NAME + ": stock renderer unavailable");
             return;
         }
         try {
             // Check and register cleanup before registering the rendering hook.
-            XposedHelpers.findAndHookMethod(refresher, "i", new XC_MethodHook() {
+            XposedHelpers.findAndHookMethod(refresher, Target.ODIN ? "j" : "i", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam call) {
                     if (runs.remove(call.thisObject) != null) prepareNext();
                 }
             });
-            XposedHelpers.findAndHookMethod(refresher, "j", Context.class, Rect.class,
+            XposedHelpers.findAndHookMethod(refresher, Target.ODIN ? "k" : "j", Context.class, Rect.class,
                     new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(MethodHookParam call) {
@@ -76,7 +79,7 @@ public final class RefresherHook implements IXposedHookLoadPackage {
                             }
                         }
                     });
-            XposedBridge.log("Thor Saver: hooks ready for " + BUILD);
+            XposedBridge.log(NAME + ": hooks ready for " + BUILD);
         } catch (RuntimeException | LinkageError error) {
             XposedBridge.log(error);
         }
@@ -88,6 +91,8 @@ public final class RefresherHook implements IXposedHookLoadPackage {
 
         try {
             Context host = (Context) call.args[0];
+            boolean primary = host.getDisplay().getDisplayId() == Display.DEFAULT_DISPLAY;
+            if (Target.ODIN && !primary) return;
             if (application == null && host.getApplicationContext() instanceof Application app) {
                 initialize(app);
             }
@@ -102,7 +107,6 @@ public final class RefresherHook implements IXposedHookLoadPackage {
                 run = new EffectCatalog.Run(frames);
                 runs.put(call.thisObject, run);
             }
-            boolean primary = host.getDisplay().getDisplayId() == Display.DEFAULT_DISPLAY;
             SaverView view = new SaverView(host,
                     primary ? run.frames().upper() : run.frames().lower(), run.startedAt());
             FrameLayout.LayoutParams fullWindow = new FrameLayout.LayoutParams(
@@ -199,7 +203,7 @@ public final class RefresherHook implements IXposedHookLoadPackage {
                 ui.post(() -> {
                     if (requested == generation) {
                         next = result;
-                        if (custom) XposedBridge.log("Thor Saver: saved artwork prepared");
+                        if (custom) XposedBridge.log(NAME + ": saved artwork prepared");
                     }
                 });
             } catch (InterruptedException stopped) {

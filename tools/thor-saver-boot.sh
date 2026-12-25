@@ -1,7 +1,11 @@
 #!/system/bin/sh
 
 # Restart the persistent AYN process once if it started before Vector was ready.
-[ "$(getprop ro.build.display.id)" = "Thor_V1.0.0.377_20260206_165408_user" ] || exit 0
+case "$(getprop ro.build.display.id)" in
+    Thor_V1.0.0.377_20260206_165408_user) name="Thor Saver" ;;
+    Odin3_V1.0.0.187_20260616_193307_user) name="Odin Saver" ;;
+    *) exit 0 ;;
+esac
 
 vector=/data/adb/lspd/cli
 elapsed=0
@@ -15,7 +19,7 @@ done
 "$vector" scope ls app.thorsaver | grep -Eq '^com\.odin\.settings[[:space:]]+0[[:space:]]*$' || exit 0
 
 hooks_ready() {
-    logcat -d --pid="$1" -s VectorLegacyBridge | grep -Fq 'Thor Saver: hooks ready for '
+    logcat -d --pid="$1" -s VectorLegacyBridge | grep -Fq "$name: hooks ready for "
 }
 
 old_pid=$(pidof com.odin.settings)

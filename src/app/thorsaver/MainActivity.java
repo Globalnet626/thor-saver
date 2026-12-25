@@ -73,7 +73,7 @@ public final class MainActivity extends Activity {
         status.setTextSize(15);
         status.setText(effects.isEmpty() ? "The bundled effects could not be loaded."
                 : (ArtProvider.load(this).isEmpty() ? "" : "Using custom ASCII art. ")
-                        + "Plays once. Tap either screen to close it.");
+                        + "Plays once. Tap to dismiss the preview.");
         menu.addView(status);
         if (!effects.isEmpty()) {
             var labels = new ArrayList<String>();
@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
             menu.addView(picker);
         }
         previewButton = new Button(this);
-        previewButton.setText("Preview on both screens");
+        previewButton.setText(Target.ODIN ? "Preview on Odin 3" : "Preview on both screens");
         previewButton.setEnabled(!effects.isEmpty());
         previewButton.setOnClickListener(view -> startPreview());
         menu.addView(previewButton);
@@ -94,7 +94,30 @@ public final class MainActivity extends Activity {
         edit.setText("Edit ASCII art");
         edit.setOnClickListener(view -> editArt());
         menu.addView(edit);
+        if (Target.ODIN) addOdinControls(menu);
         setContentView(menu);
+    }
+
+    private void addOdinControls(LinearLayout menu) {
+        Button odin = new Button(this);
+        odin.setText("Use ODIN artwork");
+        odin.setOnClickListener(v -> {
+            try (var stream = getAssets().open("odin-logo.txt")) {
+                String logo = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                        .replace("\r", "").replaceFirst("\n$", "");
+                cancelPreparation();
+                ArtProvider.save(this, logo);
+                showMenu();
+            } catch (IOException e) {
+                status.setText("Unable to read ODIN artwork.");
+            }
+        });
+        menu.addView(odin);
+        TextView note = new TextView(this);
+        note.setText("OLED Pixel refresher  •  Enable this module for Odin Settings in Vector.");
+        note.setGravity(Gravity.CENTER);
+        note.setTextSize(13);
+        menu.addView(note);
     }
 
     private void chooseEffect(Button picker, List<String> labels) {
@@ -221,6 +244,8 @@ public final class MainActivity extends Activity {
         main.setOnClickListener(view -> endPreview());
         setContentView(main);
         hideBars(getWindow());
+        handler.postAtTime(finishPreview, run.startedAt() + SaverView.DURATION_MS);
+        if (Target.ODIN) return;
         DisplayManager displays = getSystemService(DisplayManager.class);
         for (Display display : displays.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) {
             if (display.getState() != Display.STATE_ON) continue;
@@ -238,7 +263,6 @@ public final class MainActivity extends Activity {
                 // The secondary screen may be switched off while preview is starting.
             }
         }
-        handler.postAtTime(finishPreview, run.startedAt() + SaverView.DURATION_MS);
     }
 
     private void cancelPreparation() {

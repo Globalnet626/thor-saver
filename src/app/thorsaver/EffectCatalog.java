@@ -15,7 +15,7 @@ final class EffectCatalog {
     record Frames(SaverView.Sequence upper, SaverView.Sequence lower) {
         static Frames load(Context context, String effect) throws IOException {
             SaverView.Sequence upper = SaverView.Sequence.load(context, effect, "upper");
-            SaverView.Sequence lower = SaverView.Sequence.load(context, effect, "lower");
+            SaverView.Sequence lower = Target.ODIN ? null : SaverView.Sequence.load(context, effect, "lower");
             return new Frames(upper, lower);
         }
     }

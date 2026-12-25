@@ -34,7 +34,7 @@ final class TtfxRenderer {
             }
             String seed = Integer.toString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE));
             return new EffectCatalog.Frames(renderPanel(engine, input, scratch, effect, 120, seed),
-                    renderPanel(engine, input, scratch, effect, 96, seed));
+                    Target.ODIN ? null : renderPanel(engine, input, scratch, effect, 96, seed));
         } finally {
             input.delete();
         }
